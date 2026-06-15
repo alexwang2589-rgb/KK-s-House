@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JREH Report</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #667085;
+      --line: #1f2937;
+      --soft-line: #d0d5dd;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --danger: #b42318;
+      --radius: 8px;
+      font-family: "Songti SC", SimSun, "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    .control {
+      background: #142321;
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .control h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .control p {
+      margin: 0;
+      color: #bcd5d1;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .control-block {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 14px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .control label {
+      color: #d8eeeb;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .control input,
+    .control select,
+    .control textarea {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      line-height: 1.5;
+    }
+
+    .control select option {
+      color: #111827;
+    }
+
+    .control textarea {
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .file-drop {
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-drop input {
+      padding: 8px;
+    }
+
+    .file-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #d8eeeb;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .file-hint {
+      color: #bcd5d1;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: var(--radius);
+      background: #fff;
+      color: #142321;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      font-weight: 700;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.recording {
+      background: #b42318;
+      color: #fff;
+    }
+
+    .voice-status {
+      min-height: 20px;
+      color: #bcd5d1;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .btn.warn {
+      color: var(--danger);
+    }
+
+    .page-wrap {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .sheet {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: auto;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1120px;
+      table-layout: fixed;
+      background: #fff;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    th {
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      height: 42px;
+    }
+
+    .top td {
+      height: 56px;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 8px 10px;
+    }
+
+    .title-row td {
+      height: 70px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0;
+      padding: 10px;
+    }
+
+    .module-col {
+      width: 170px;
+    }
+
+    .seq-col {
+      width: 80px;
+    }
+
+    .progress-col {
+      width: 520px;
+    }
+
+    .follow-col {
+      width: 300px;
+    }
+
+    .status-col {
+      width: 120px;
+    }
+
+    .cell-input,
+    .cell-textarea {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      resize: vertical;
+      background: transparent;
+      color: var(--ink);
+      padding: 10px;
+      line-height: 1.55;
+      outline: 0;
+      font-size: 18px;
+    }
+
+    .cell-input {
+      text-align: center;
+      min-height: 110px;
+      resize: none;
+      display: block;
+      font-weight: 700;
+    }
+
+    .cell-textarea {
+      min-height: 190px;
+    }
+
+    .module-input {
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .status-input {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .section-title {
+      height: 42px;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 8px 10px;
+      text-align: left;
+      background: #fff;
+    }
+
+    .experience-label {
+      width: 150px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .experience textarea {
+      min-height: 180px;
+    }
+
+    .plan textarea {
+      min-height: 76px;
+    }
+
+    .control-guide {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      padding: 10px;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      color: #d8eeeb;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .control-guide strong {
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      background: #111827;
+      color: white;
+      padding: 10px 13px;
+      border-radius: var(--radius);
+      transition: 180ms ease;
+      pointer-events: none;
+      z-index: 5;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .control,
+      .control-guide,
+      .toast {
+        display: none;
+      }
+
+      .app {
+        display: block;
+      }
+
+      .page-wrap {
+        padding: 0;
+      }
+
+      .sheet {
+        box-shadow: none;
+        border: 0;
+        overflow: visible;
+      }
+
+      table {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .control {
+        height: auto;
+        position: static;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="control">
+      <div>
+        <h1>JREH Report</h1>
+        <p>你负责提供材料和最终审核，我负责整理初稿、填表和输出图片。</p>
+      </div>
+      <div class="control-guide">
+        <strong>使用方式</strong><br>
+        1. 粘贴、上传或口述当天材料<br>
+        2. 点击“生成日报”<br>
+        3. 直接在表格中审核修改并导出
+      </div>
+
+      <section class="control-block">
+        <label for="reportTitle">表格标题</label>
+        <input id="reportTitle" placeholder="请输入表格标题">
+        <label for="department">部门</label>
+        <input id="department" placeholder="请输入部门">
+        <label for="employee">员工姓名</label>
+        <input id="employee" placeholder="请输入员工姓名">
+        <label for="mentor">导师</label>
+        <input id="mentor" placeholder="请输入导师姓名">
+        <label for="planTitle">计划标题</label>
+        <input id="planTitle" value="明天计划" placeholder="例如：明天计划">
+      </section>
+
+      <section class="control-block">
+        <label for="sourceType">材料类型</label>
+        <select id="sourceType">
+          <option value="chat">聊天对话</option>
+          <option value="meeting">会议纪要</option>
+          <option value="ppt">PPT 材料</option>
+          <option value="audio">录音转写</option>
+          <option value="daily">当日流水账</option>
+        </select>
+        <label for="writingStyle">写作风格</label>
+        <select id="writingStyle">
+          <option value="concise">日报简洁版</option>
+          <option value="balanced">稍详细</option>
+        </select>
+        <div class="file-hint">默认只写重点：做了什么、结果是什么、下一步做什么。</div>
+        <label for="rawInput">粘贴材料</label>
+        <textarea id="rawInput" placeholder="把当天材料粘贴在这里。录音请先转成文字；也可以把音频发给我，我在对话里帮你整理后再填入。"></textarea>
+        <div class="btn-row">
+          <button class="btn" id="voiceBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/><path d="M8 22h8"/></svg>
+            <span id="voiceBtnText">开始口述</span>
+          </button>
+          <button class="btn" id="clearMaterialBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg>
+            清空材料
+          </button>
+        </div>
+        <div class="voice-status" id="voiceStatus">口述内容会实时追加到材料区，不会自动发送。</div>
+        <label for="fileInput">上传文件</label>
+        <div class="file-drop">
+          <input id="fileInput" type="file" multiple accept=".txt,.md,.csv,.json,.html,.doc,.docx,.ppt,.pptx,.pdf,.mp3,.m4a,.wav,.aac">
+          <div class="file-hint">TXT/MD/CSV/JSON/HTML 会自动读取；PPT、Word、PDF、音频会先记录到清单，文件本体请上传到对话里让我解析。</div>
+          <ul class="file-list" id="fileList"></ul>
+        </div>
+        <label for="fileText">文字汇总区</label>
+        <textarea id="fileText" placeholder="这里会汇总自动读取的文字，或记录待解析文件清单。你也可以把我在对话里整理出的内容粘贴到这里。"></textarea>
+        <div class="btn-row">
+          <button class="btn primary" id="generateBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m5.6 5.6 2.8 2.8"/><path d="m15.6 15.6 2.8 2.8"/><path d="m18.4 5.6-2.8 2.8"/><path d="m8.4 15.6-2.8 2.8"/></svg>
+            生成日报
+          </button>
+          <button class="btn" id="mergeTextBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            合并文字
+          </button>
+          <button class="btn" id="appendPlanBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/></svg>
+            补充计划
+          </button>
+          <button class="btn" id="copyMaterialBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制材料
+          </button>
+        </div>
+      </section>
+
+      <section class="control-block">
+        <label for="targetRow">写入位置</label>
+        <select id="targetRow">
+          <option value="0">第 1 行</option>
+          <option value="1">第 2 行</option>
+          <option value="2">第 3 行</option>
+        </select>
+        <label for="defaultModule">工作主题补充</label>
+        <input id="defaultModule" placeholder="可不填，由材料自动提炼">
+        <label for="statusDefault">默认状态</label>
+        <select id="statusDefault">
+          <option value="已完成">已完成</option>
+          <option value="进行中">进行中</option>
+          <option value="待跟进">待跟进</option>
+        </select>
+      </section>
+
+      <section class="control-block">
+        <div class="btn-row">
+          <button class="btn primary" id="imageBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            下载图片
+          </button>
+          <button class="btn" id="copyImageBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制图片
+          </button>
+          <button class="btn" id="addRowBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            新增行
+          </button>
+          <button class="btn" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制文本
+          </button>
+          <button class="btn" id="printBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            打印/PDF
+          </button>
+          <button class="btn warn" id="clearBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg>
+            清空
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="page-wrap">
+      <section class="sheet" id="sheet">
+        <table aria-label="日报表格">
+          <colgroup>
+            <col class="module-col">
+            <col class="seq-col">
+            <col class="progress-col">
+            <col class="follow-col">
+            <col class="status-col">
+          </colgroup>
+          <tbody id="reportBody">
+            <tr class="title-row">
+              <td colspan="5"><span contenteditable="true" id="reportTitleView"></span></td>
+            </tr>
+            <tr class="top">
+              <td colspan="2">部门：<span contenteditable="true" id="deptView"></span></td>
+              <td>员工姓名：<span contenteditable="true" id="employeeView"></span></td>
+              <td colspan="2">导师：<span contenteditable="true" id="mentorView"></span></td>
+            </tr>
+            <tr>
+              <th>工作主题</th>
+              <th>序号</th>
+              <th>实际开展情况及进展</th>
+              <th>跟进事项</th>
+              <th>状态</th>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="experience">
+              <td class="experience-label">心得体会：</td>
+              <td colspan="4"><textarea class="cell-textarea" id="experience"></textarea></td>
+            </tr>
+            <tr>
+              <td colspan="5" class="section-title"><span contenteditable="true" id="planTitleView">明天计划</span></td>
+            </tr>
+            <tr>
+              <th>序号</th>
+              <th colspan="4">计划内容</th>
+            </tr>
+          </tbody>
+          <tbody id="planBody"></tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const saveKey = "jreh-report-public-v1";
+    const reportBody = document.getElementById("reportBody");
+    const planBody = document.getElementById("planBody");
+    const toast = document.getElementById("toast");
+    let isLoading = false;
+    let voiceRecognition = null;
+    let isRecording = false;
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function setupVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const button = document.getElementById("voiceBtn");
+      const buttonText = document.getElementById("voiceBtnText");
+      const status = document.getElementById("voiceStatus");
+      if (!SpeechRecognition) {
+        button.disabled = true;
+        status.textContent = "当前浏览器不支持网页口述，可直接在 Codex 对话中使用语音输入。";
+        return;
+      }
+
+      voiceRecognition = new SpeechRecognition();
+      voiceRecognition.lang = "zh-CN";
+      voiceRecognition.continuous = true;
+      voiceRecognition.interimResults = true;
+
+      voiceRecognition.onstart = () => {
+        isRecording = true;
+        button.classList.add("recording");
+        buttonText.textContent = "停止口述";
+        status.textContent = "正在听写，识别文字会实时追加到材料区。";
+      };
+
+      voiceRecognition.onresult = event => {
+        let finalText = "";
+        let interimText = "";
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const transcript = event.results[index][0].transcript;
+          if (event.results[index].isFinal) finalText += transcript;
+          else interimText += transcript;
+        }
+        if (finalText.trim()) {
+          const rawInput = document.getElementById("rawInput");
+          rawInput.value = [rawInput.value.trim(), finalText.trim()].filter(Boolean).join("\n");
+        }
+        status.textContent = interimText.trim()
+          ? `正在识别：${interimText.trim()}`
+          : "正在听写，识别文字会实时追加到材料区。";
+      };
+
+      voiceRecognition.onerror = event => {
+        const messages = {
+          "not-allowed": "没有获得麦克风权限，可在浏览器设置中允许后重试。",
+          "no-speech": "暂时没有听到内容，可以继续说或重新开始。",
+          "audio-capture": "没有检测到可用麦克风。"
+        };
+        status.textContent = messages[event.error] || "口述识别暂时中断，请重新开始。";
+      };
+
+      voiceRecognition.onend = () => {
+        isRecording = false;
+        button.classList.remove("recording");
+        buttonText.textContent = "开始口述";
+        if (!status.textContent.includes("权限") && !status.textContent.includes("麦克风")) {
+          status.textContent = "口述已停止，可继续补充或生成日报。";
+        }
+      };
+    }
+
+    function toggleVoiceInput() {
+      if (!voiceRecognition) return;
+      if (isRecording) {
+        voiceRecognition.stop();
+      } else {
+        try {
+          voiceRecognition.start();
+        } catch (error) {
+          document.getElementById("voiceStatus").textContent = "口述正在启动，请稍候。";
+        }
+      }
+    }
+
+    function clearMaterial() {
+      document.getElementById("rawInput").value = "";
+      document.getElementById("fileText").value = "";
+      document.getElementById("fileInput").value = "";
+      document.getElementById("fileList").innerHTML = "";
+      showToast("已清空输入材料");
+    }
+
+    function cleanLine(line) {
+      return line
+        .replace(/^\s*[-*•\d.、）)]+/, "")
+        .replace(/^[^：:\n]{1,12}[：:]\s*/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function splitMaterial(text) {
+      return text
+        .split(/[\n。；;]+/)
+        .map(cleanLine)
+        .filter(Boolean)
+        .filter(line => !/^(收到|好的|嗯|ok|OK|谢谢)$/.test(line));
+    }
+
+    function getCombinedMaterial() {
+      return [
+        document.getElementById("rawInput").value.trim(),
+        document.getElementById("fileText").value.trim()
+      ].filter(Boolean).join("\n");
+    }
+
+    function isReadableTextFile(file) {
+      const name = file.name.toLowerCase();
+      return /\.(txt|md|csv|json|html|htm|log)$/i.test(name) || /^text\//.test(file.type);
+    }
+
+    function describeFile(file) {
+      const size = file.size >= 1024 * 1024
+        ? `${(file.size / 1024 / 1024).toFixed(1)}MB`
+        : `${Math.max(1, Math.round(file.size / 1024))}KB`;
+      const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "未知格式";
+      return `${file.name}（${ext}，${size}）`;
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(file, "utf-8");
+      });
+    }
+
+    async function handleFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const fileList = document.getElementById("fileList");
+      const fileText = document.getElementById("fileText");
+      const added = [];
+      const pending = [];
+
+      for (const file of files) {
+        if (isReadableTextFile(file)) {
+          try {
+            const text = await readFileAsText(file);
+            added.push(`【${file.name}】\n${text.trim()}`);
+          } catch (error) {
+            pending.push(`${describeFile(file)}：读取失败，请上传到对话里让我解析`);
+          }
+        } else {
+          pending.push(`${describeFile(file)}：请上传到对话里让我解析内容`);
+        }
+      }
+
+      const notes = [];
+      if (added.length) notes.push(added.join("\n\n"));
+      if (pending.length) notes.push(`【待解析文件】\n${pending.map(item => `- ${item}`).join("\n")}`);
+      fileText.value = [fileText.value.trim(), notes.join("\n\n")].filter(Boolean).join("\n\n");
+      fileList.innerHTML = files.map(file => `<li>${describeFile(file)}${isReadableTextFile(file) ? "：已读取" : "：待解析"}</li>`).join("");
+      showToast(added.length ? "已读取文字文件" : "已记录待解析文件");
+    }
+
+    function mergeFileText() {
+      const fileText = document.getElementById("fileText").value.trim();
+      if (!fileText) {
+        showToast("文字汇总区暂无内容");
+        return;
+      }
+      const rawInput = document.getElementById("rawInput");
+      rawInput.value = [rawInput.value.trim(), fileText].filter(Boolean).join("\n\n");
+      showToast("已合并到粘贴材料");
+    }
+
+    async function copyMaterial() {
+      const material = getCombinedMaterial();
+      if (!material) {
+        showToast("暂无可复制材料");
+        return;
+      }
+      await navigator.clipboard.writeText(material);
+      showToast("已复制全部材料");
+    }
+
+    function inferModule(lines, fallback) {
+      if (fallback) return fallback;
+      const joined = lines.join(" ");
+      const patterns = [
+        /(AIDC\s*\+\s*EMS[\u4e00-\u9fa5A-Za-z0-9\s+]*学习)/i,
+        /(AIDC[\u4e00-\u9fa5A-Za-z0-9\s+]*学习)/i,
+        /(EMS[\u4e00-\u9fa5A-Za-z0-9\s+]*学习)/i,
+        /([\u4e00-\u9fa5A-Za-z0-9]+产线[\u4e00-\u9fa5A-Za-z0-9]*学习)/,
+        /([\u4e00-\u9fa5A-Za-z0-9]+市场[\u4e00-\u9fa5A-Za-z0-9]*调研)/,
+        /([\u4e00-\u9fa5A-Za-z0-9]+项目[\u4e00-\u9fa5A-Za-z0-9]*学习)/,
+        /(SOP[\u4e00-\u9fa5A-Za-z0-9]*学习)/i,
+        /([\u4e00-\u9fa5A-Za-z0-9]+认证[\u4e00-\u9fa5A-Za-z0-9]*梳理)/
+      ];
+      for (const pattern of patterns) {
+        const match = joined.match(pattern);
+        if (match) return match[1];
+      }
+      return "当天工作整理";
+    }
+
+    function styleLimit(conciseMax, balancedMax) {
+      return document.getElementById("writingStyle").value === "balanced" ? balancedMax : conciseMax;
+    }
+
+    function shortText(line, max = 82) {
+      const text = cleanLine(line);
+      if (text.length <= max) return text;
+      return text.slice(0, max - 1) + "。";
+    }
+
+    function inferTopic(lines, moduleName) {
+      const joined = lines.join(" ");
+      const topics = [];
+      [
+        "产品定位", "海外市场布局", "技术资源现状", "海外项目现状",
+        "认证节点", "关税结构", "交付模式", "客户需求", "供应链报价",
+        "PCS", "AIDC", "EMS", "北美", "美国", "巴西", "墨西哥", "欧洲", "产线"
+      ].forEach(word => {
+        if (joined.includes(word) && !topics.includes(word)) topics.push(word);
+      });
+      if (topics.length) return topics.slice(0, 4).join("、");
+      return moduleName || "相关事项";
+    }
+
+    function buildProgressIntro(lines, moduleName) {
+      const type = document.getElementById("sourceType").value;
+      const topic = inferTopic(lines, moduleName);
+      if (type === "chat") return `沟通并整理${topic}：`;
+      if (type === "meeting") return `会议重点：${topic}`;
+      if (type === "ppt") return `学习${topic}材料：`;
+      if (type === "audio") return `口述内容整理：${topic}`;
+      return `${topic}：`;
+    }
+
+    function isFollow(line) {
+      return /后续|跟进|明天|下周|计划|待确认|需要|风险|问题|注意|关注|继续|推动|推进采购|报价|供应链|政策变化|清单|节点|开发节奏/.test(line);
+    }
+
+    function isProgress(line) {
+      return /完成|学习|整理|调研|对比|复核|输出|确认|梳理|分析|了解|发现|总结|评审|沟通|掌握|参观|请教|交流|探讨|研究/.test(line);
+    }
+
+    function compactSimilarLines(lines) {
+      const seen = new Set();
+      return lines.filter(line => {
+        const key = line.replace(/[，。；;、\s]/g, "").slice(0, 26);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function numbered(lines, fallback) {
+      const limit = document.getElementById("writingStyle").value === "balanced" ? 5 : 3;
+      const maxLen = styleLimit(60, 78);
+      const list = compactSimilarLines(lines).filter(Boolean).map(line => shortText(line, maxLen)).slice(0, limit);
+      if (!list.length) return fallback;
+      return list.map((line, index) => `${index + 1}、${line}`).join("\n");
+    }
+
+    function buildPlanText(lines) {
+      const planLines = compactSimilarLines(lines.filter(isFollow));
+      if (planLines.length) return numbered(planLines, "");
+      const topic = inferTopic(lines, "");
+      return `1、继续整理${topic}资料，跟进未完成事项。`;
+    }
+
+    function buildInsight(lines, moduleName) {
+      const useful = compactSimilarLines(lines)
+        .filter(line => line.length > 8 && !/^[-—]$/.test(line))
+        .map(line => shortText(line, styleLimit(48, 62)))
+        .slice(0, document.getElementById("writingStyle").value === "balanced" ? 4 : 3);
+      if (!useful.length) return "";
+      const topic = moduleName || "本项工作";
+      const first = useful.slice(0, 3).join("；");
+      const next = lines.find(isFollow);
+      if (next) {
+        return `今天整理了${topic}，主要了解了${first}。明天继续跟进${shortText(next, 38)}。`;
+      }
+      return `今天整理了${topic}，主要了解了${first}。后续继续补充相关资料。`;
+    }
+
+    function addWorkRow(data = {}) {
+      const rowCount = reportBody.querySelectorAll("tr.work-row").length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "work-row";
+      tr.innerHTML = `
+        <td><textarea class="cell-input module-input" data-field="module">${data.module || ""}</textarea></td>
+        <td><textarea class="cell-input seq-input" data-field="seq">${data.seq || rowCount}</textarea></td>
+        <td><textarea class="cell-textarea" data-field="progress">${data.progress || ""}</textarea></td>
+        <td><textarea class="cell-textarea" data-field="follow">${data.follow || ""}</textarea></td>
+        <td><textarea class="cell-input status-input" data-field="status">${data.status || "已完成"}</textarea></td>
+      `;
+      reportBody.appendChild(tr);
+      tr.querySelectorAll("textarea").forEach(el => el.addEventListener("input", save));
+      refreshTargetRows();
+      save();
+    }
+
+    function addPlanRow(data = {}) {
+      const rowCount = planBody.querySelectorAll("tr").length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "plan";
+      tr.innerHTML = `
+        <td><textarea class="cell-input" data-field="planSeq">${data.seq || rowCount}</textarea></td>
+        <td colspan="4"><textarea class="cell-textarea" data-field="plan">${data.plan || ""}</textarea></td>
+      `;
+      planBody.appendChild(tr);
+      tr.querySelectorAll("textarea").forEach(el => el.addEventListener("input", save));
+      save();
+    }
+
+    function refreshTargetRows() {
+      const select = document.getElementById("targetRow");
+      const rows = reportBody.querySelectorAll("tr.work-row").length;
+      select.innerHTML = Array.from({ length: rows }, (_, index) => `<option value="${index}">第 ${index + 1} 行</option>`).join("");
+    }
+
+    function rowValues(row) {
+      const values = {};
+      row.querySelectorAll("textarea").forEach(el => values[el.dataset.field] = el.value);
+      return values;
+    }
+
+    function getState() {
+      return {
+        reportTitle: document.getElementById("reportTitle").value,
+        department: document.getElementById("department").value,
+        employee: document.getElementById("employee").value,
+        mentor: document.getElementById("mentor").value,
+        planTitle: document.getElementById("planTitle").value,
+        experience: document.getElementById("experience").value,
+        rows: Array.from(reportBody.querySelectorAll("tr.work-row")).map(rowValues),
+        plans: Array.from(planBody.querySelectorAll("tr")).map(rowValues)
+      };
+    }
+
+    function save() {
+      if (isLoading) return;
+      localStorage.setItem(saveKey, JSON.stringify(getState()));
+    }
+
+    function load() {
+      isLoading = true;
+      const saved = JSON.parse(localStorage.getItem(saveKey) || "{}");
+      const savedValue = (key, fallback) => Object.prototype.hasOwnProperty.call(saved, key) ? saved[key] : fallback;
+      document.getElementById("reportTitle").value = savedValue("reportTitle", "");
+      document.getElementById("department").value = savedValue("department", "");
+      document.getElementById("employee").value = savedValue("employee", "");
+      document.getElementById("mentor").value = savedValue("mentor", "");
+      document.getElementById("planTitle").value = savedValue("planTitle", "明天计划");
+      syncHeader();
+      const savedRows = saved.rows && saved.rows.length ? saved.rows : [
+        { module: "", seq: "1", progress: "", follow: "", status: "已完成" }
+      ];
+      savedRows.forEach(row => {
+        const migrated = { ...row };
+        if (/AIDC\s*\+\s*EMS.*产线.*学习/i.test(migrated.module || "")) migrated.module = "";
+        delete migrated.hours;
+        addWorkRow(migrated);
+      });
+      const savedPlans = saved.plans && saved.plans.length ? saved.plans : [{ seq: "1", plan: "" }];
+      savedPlans.forEach(plan => {
+        const migrated = { ...plan };
+        delete migrated.planHours;
+        delete migrated.hours;
+        addPlanRow(migrated);
+      });
+      document.getElementById("experience").value = saved.experience || "";
+      isLoading = false;
+      save();
+    }
+
+    function syncHeader() {
+      document.getElementById("reportTitleView").textContent = document.getElementById("reportTitle").value;
+      document.getElementById("deptView").textContent = document.getElementById("department").value;
+      document.getElementById("employeeView").textContent = document.getElementById("employee").value;
+      document.getElementById("mentorView").textContent = document.getElementById("mentor").value;
+      document.getElementById("planTitleView").textContent = document.getElementById("planTitle").value;
+      save();
+    }
+
+    function syncControlFromTable(controlId, viewId) {
+      document.getElementById(controlId).value = document.getElementById(viewId).textContent;
+      save();
+    }
+
+    function writeGeneratedToRow() {
+      const raw = getCombinedMaterial();
+      if (!raw) {
+        showToast("请先粘贴材料或上传文件");
+        return;
+      }
+      const lines = splitMaterial(raw);
+      const moduleName = inferModule(lines, document.getElementById("defaultModule").value.trim());
+      const progress = lines.filter(line => isProgress(line) || !isFollow(line));
+      const follow = lines.filter(isFollow);
+      const index = Number(document.getElementById("targetRow").value || 0);
+      const rows = reportBody.querySelectorAll("tr.work-row");
+      const row = rows[index] || rows[0];
+      row.querySelector('[data-field="module"]').value = moduleName;
+      row.querySelector('[data-field="progress"]').value = `${buildProgressIntro(lines, moduleName)}\n${numbered(progress, "1、" + shortText(raw))}`;
+      row.querySelector('[data-field="follow"]').value = numbered(follow, "-");
+      row.querySelector('[data-field="status"]').value = document.getElementById("statusDefault").value;
+
+      const insight = buildInsight(lines, moduleName);
+      if (insight) document.getElementById("experience").value = insight;
+
+      const planText = buildPlanText(lines);
+      const firstPlan = planBody.querySelector('[data-field="plan"]');
+      if (firstPlan) {
+        firstPlan.value = planText.replace(/^\d+、\s?/gm, "");
+      } else {
+        addPlanRow({ plan: planText.replace(/^\d+、\s?/gm, "") });
+      }
+      save();
+      showToast("已生成日报");
+    }
+
+    function appendPlan() {
+      const raw = getCombinedMaterial();
+      const lines = splitMaterial(raw);
+      const text = buildPlanText(lines).replace(/^\d+、\s?/gm, "");
+      const existing = Array.from(planBody.querySelectorAll('[data-field="plan"]')).find(el => !el.value.trim());
+      if (existing) {
+        existing.value = text;
+      } else {
+        addPlanRow({ plan: text });
+      }
+      save();
+      showToast("已补充计划");
+    }
+
+    function plainTextReport() {
+      const state = getState();
+      const work = state.rows.map(row => [
+        `工作主题：${row.module || ""}`,
+        `序号：${row.seq || ""}`,
+        `实际开展情况及进展：\n${row.progress || ""}`,
+        `跟进事项：\n${row.follow || ""}`,
+        `状态：${row.status || ""}`
+      ].join("\n")).join("\n\n");
+      const plans = state.plans.map(row => `${row.planSeq || ""}. ${row.plan || ""}`).join("\n");
+      return `${state.reportTitle}\n部门：${state.department}\n员工姓名：${state.employee}\n导师：${state.mentor}\n\n${work}\n\n心得体会：\n${state.experience || ""}\n\n${state.planTitle}：\n${plans}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildExportHtml() {
+      const clone = document.getElementById("sheet").cloneNode(true);
+      clone.querySelectorAll("textarea").forEach(textarea => {
+        const div = document.createElement("div");
+        div.className = textarea.className;
+        div.textContent = textarea.value;
+        div.style.whiteSpace = "pre-wrap";
+        div.style.minHeight = textarea.classList.contains("cell-input") ? "110px" : textarea.style.minHeight || "76px";
+        div.style.display = "flex";
+        div.style.alignItems = textarea.classList.contains("cell-input") ? "center" : "flex-start";
+        div.style.justifyContent = textarea.classList.contains("cell-input") ? "center" : "flex-start";
+        textarea.replaceWith(div);
+      });
+      const width = Math.max(document.getElementById("sheet").scrollWidth, 1120);
+      const height = document.getElementById("sheet").scrollHeight;
+      const css = `
+        body{margin:0;background:#fff;color:#111827;font-family:"Songti SC",SimSun,"Microsoft YaHei",Arial,sans-serif;}
+        .sheet{background:#fff;border:1px solid #1f2937;overflow:visible;box-shadow:none;width:${width}px;}
+        table{border-collapse:collapse;width:100%;min-width:1120px;table-layout:fixed;background:#fff;}
+        th,td{border:1px solid #1f2937;vertical-align:middle;padding:0;}
+        th{font-size:18px;font-weight:800;text-align:center;height:42px;}
+        .title-row td{height:70px;text-align:center;font-size:26px;font-weight:900;letter-spacing:0;padding:10px;}
+        .top td{height:56px;font-size:20px;font-weight:800;padding:8px 10px;}
+        .module-col{width:170px}.seq-col{width:80px}.progress-col{width:520px}.follow-col{width:300px}.status-col{width:120px}
+        .cell-input,.cell-textarea{width:100%;height:100%;border:0;background:transparent;color:#111827;padding:10px;line-height:1.55;font-size:18px;box-sizing:border-box;}
+        .cell-input{text-align:center;min-height:110px;font-weight:700;}
+        .cell-textarea{min-height:76px;text-align:left;}
+        .module-input{text-align:center;font-weight:800}.status-input{text-align:center;font-weight:700}
+        .section-title{height:42px;font-size:20px;font-weight:800;padding:8px 10px;text-align:left;background:#fff;}
+        .experience-label{width:150px;text-align:center;font-weight:800;font-size:18px;}
+        .experience .cell-textarea{min-height:180px;}
+        .work-row .cell-textarea{min-height:190px;}
+      `;
+      return { html: `<style>${css}</style>${clone.outerHTML}`, width, height };
+    }
+
+    function canvasToBlob(canvas) {
+      return new Promise(resolve => canvas.toBlob(resolve, "image/png", 1));
+    }
+
+    async function renderSheetImage() {
+      const { html, width, height } = buildExportHtml();
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+          <foreignObject width="100%" height="100%">
+            <div xmlns="http://www.w3.org/1999/xhtml">${html}</div>
+          </foreignObject>
+        </svg>
+      `;
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      const scale = 2;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(image, 0, 0);
+      URL.revokeObjectURL(url);
+      return canvas;
+    }
+
+    async function downloadImage() {
+      const canvas = await renderSheetImage();
+      const link = document.createElement("a");
+      link.download = `日报-${document.getElementById("employee").value || "未命名"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已下载日报图片");
+    }
+
+    async function copyImage() {
+      try {
+        const canvas = await renderSheetImage();
+        const blob = await canvasToBlob(canvas);
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        showToast("已复制图片，可粘贴到邮件");
+      } catch (error) {
+        await downloadImage();
+        showToast("浏览器不支持复制图片，已改为下载");
+      }
+    }
+
+    async function copyReport() {
+      await navigator.clipboard.writeText(plainTextReport());
+      showToast("已复制日报文本");
+    }
+
+    function clearAll() {
+      if (!confirm("确定清空表格内容吗？")) return;
+      localStorage.removeItem(saveKey);
+      reportBody.querySelectorAll("tr.work-row").forEach(row => row.remove());
+      planBody.innerHTML = "";
+      document.getElementById("experience").value = "";
+      addWorkRow({ module: "", seq: "1", status: "已完成" });
+      addPlanRow({ seq: "1" });
+      showToast("已清空");
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", writeGeneratedToRow);
+    document.getElementById("voiceBtn").addEventListener("click", toggleVoiceInput);
+    document.getElementById("clearMaterialBtn").addEventListener("click", clearMaterial);
+    document.getElementById("fileInput").addEventListener("change", handleFiles);
+    document.getElementById("mergeTextBtn").addEventListener("click", mergeFileText);
+    document.getElementById("copyMaterialBtn").addEventListener("click", copyMaterial);
+    document.getElementById("appendPlanBtn").addEventListener("click", appendPlan);
+    document.getElementById("imageBtn").addEventListener("click", downloadImage);
+    document.getElementById("copyImageBtn").addEventListener("click", copyImage);
+    document.getElementById("addRowBtn").addEventListener("click", () => addWorkRow({ status: document.getElementById("statusDefault").value }));
+    document.getElementById("copyBtn").addEventListener("click", copyReport);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("clearBtn").addEventListener("click", clearAll);
+    ["reportTitle", "department", "employee", "mentor", "planTitle"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncHeader);
+    });
+    [
+      ["reportTitle", "reportTitleView"],
+      ["department", "deptView"],
+      ["employee", "employeeView"],
+      ["mentor", "mentorView"],
+      ["planTitle", "planTitleView"]
+    ].forEach(([controlId, viewId]) => {
+      document.getElementById(viewId).addEventListener("input", () => syncControlFromTable(controlId, viewId));
+    });
+    document.getElementById("experience").addEventListener("input", save);
+
+    setupVoiceInput();
+    load();
+  </script>
+</body>
+</html>
